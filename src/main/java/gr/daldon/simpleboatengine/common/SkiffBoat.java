@@ -28,6 +28,20 @@ public class SkiffBoat extends Boat {
         return new ItemStack(EngineItems.BLUE_FISHING_BOAT.get());
     }
 
+    /**
+     * Vanilla Boat normally reads W/A/D as paddle strokes. A running outboard
+     * has no rowers: do not activate the paddle animation or add oar thrust.
+     * The motor control tick supplies thrust independently of W.
+     */
+    @Override
+    public void setInput(boolean left, boolean right, boolean forward, boolean back) {
+        if (MotorData.running(this) && MotorData.throttle(MotorData.read(this)) > 0) {
+            super.setInput(left, right, false, false);
+        } else {
+            super.setInput(left, right, forward, back);
+        }
+    }
+
     @Override
     protected int getMaxPassengers() {
         return 2;
