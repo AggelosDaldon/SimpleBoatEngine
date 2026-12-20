@@ -28,6 +28,19 @@ public class SkiffBoat extends Boat {
         return new ItemStack(EngineItems.BLUE_FISHING_BOAT.get());
     }
 
+    /**
+     * Motor boats must not pretend to be rowing. Vanilla paddle flags also
+     * drive third-party player animation mods, so keep them cleared while
+     * the outboard is running.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        if (MotorData.running(this)) {
+            setPaddleState(false, false);
+        }
+    }
+
     @Override
     protected int getMaxPassengers() {
         return 2;
