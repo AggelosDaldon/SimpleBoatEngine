@@ -141,8 +141,11 @@ public final class MotorControls {
         if (data == null || !data.getBoolean("Running") || data.getFloat("Fuel") <= 0) return;
         int throttle = Math.max(0, Math.min(10, data.getInt("Throttle")));
         if (throttle <= 0 || !boat.isInWaterOrBubble()) return;
-        // Throttle is a cruise-control lever: it applies thrust while the driver is
-        // aboard, even without W. Vanilla player-controlled boats are client-simulated.
+        // Apply cruise before the local boat input tick. Suppress the vanilla
+        // paddle controls while the engine is engaged: W can no longer make
+        // an engine-driven boat behave as though the player is rowing.
+        // Steering remains available through the normal A/D boat controls.
+        boat.setPaddleState(false, false);
         Vec3 motion = boat.getDeltaMovement();
         double yaw = Math.toRadians(boat.getYRot());
         double acceleration = throttle * 0.0092;
